@@ -5,7 +5,8 @@ import org.katleo.buildr.identity.domain.entities.Role;
 public record CreateUserRequest(
         String email,
         String password,
-        String name,
+        String firstName,
+        String lastName,
         Role role
 ) {
 }

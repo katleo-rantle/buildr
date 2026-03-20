@@ -28,8 +28,8 @@ public class UserServiceImpl implements UserService {
                 null,
                 request.email(),
                 passwordEncoder.encode(request.password()),
-                request.name(),
-                now,
+                request.firstName(),
+                request.lastName(),
                 request.role()
         );
         return userRepository.save(newUser);

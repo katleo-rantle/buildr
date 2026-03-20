@@ -10,8 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-@Getter
-@Setter
+@Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -27,10 +26,10 @@ public class UserEntity extends BaseTenantEntity {
     private String password;
 
     @Column(nullable = false)
-    private String name;
+    private String firstName;
 
-    @Column(nullable = false, updatable = false)
-    private Instant created;
+    @Column(nullable = false)
+    private String lastName;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

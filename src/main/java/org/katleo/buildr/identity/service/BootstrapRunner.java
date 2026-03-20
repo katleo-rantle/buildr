@@ -53,7 +53,7 @@ public class BootstrapRunner implements ApplicationRunner {
                 user -> log.info("Admin already exists: {}", email),
                 () -> {
                     CreateUserRequest request =
-                            new CreateUserRequest(email, password,"Admin", Role.SUPER_ADMIN);
+                            new CreateUserRequest(email, password,"Super", "Admin", Role.SUPER_ADMIN);
 
                     userService.createUser(request);
                     log.info("Admin created: {}", email);

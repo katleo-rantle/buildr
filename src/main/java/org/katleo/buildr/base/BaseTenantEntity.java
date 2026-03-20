@@ -30,14 +30,19 @@ public abstract class BaseTenantEntity {
     public void onPrePersist() {
         this.createdAt = Instant.now();
         UUID currentTenant = TenantContext.getTenantId();
-        if (currentTenant != null) {
-            this.companyId = currentTenant;
-        } else {
-            validateTenantPresence();
+
+        if (this.companyId == null) {
+            this.companyId = TenantContext.getTenantId();
         }
+        validateTenantPresence();
     }
-    protected void validateTenantPresence(){
-        throw new IllegalStateException("Tenant context is missing! Cannot persist entity.");
+    protected void validateTenantPresence() {
+        if (this.companyId == null) {
+            throw new IllegalStateException(
+                    "Tenant identity is missing! Entity [" + this.getClass().getSimpleName() +
+                            "] requires a companyId but none was provided manually or via TenantContext."
+            );
+        }
     }
 
 }
