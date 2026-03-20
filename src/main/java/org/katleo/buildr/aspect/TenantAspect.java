@@ -19,12 +19,15 @@ public class TenantAspect {
 
     @Before("execution(* org.katleo.buildr.*.application.*.*(..))")
     public void enableTenantFilter() {
+        if(TenantContext.isSystemContext()){
+            return;
+        }
+
         UUID tenantId = TenantContext.getTenantId();
         if (tenantId != null) {
             Session session = entityManager.unwrap(Session.class);
             session.enableFilter("tenantFilter")
-                    .setParameter("tenantId", tenantId);   // ← chaining is preferred
+                    .setParameter("tenantId", tenantId.toString());   // ← chaining is preferred
         }
-        // If tenantId == null → super-admin/system context → do NOT enable filter
     }
 }

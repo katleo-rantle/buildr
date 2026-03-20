@@ -1,8 +1,7 @@
 package org.katleo.buildr.identity.service.impl;
 
 import org.katleo.buildr.identity.domain.CreateUserRequest;
-import org.katleo.buildr.identity.domain.entities.Role;
-import org.katleo.buildr.identity.domain.entities.User;
+import org.katleo.buildr.identity.domain.entities.UserEntity;
 import org.katleo.buildr.identity.repository.UserRepository;
 import org.katleo.buildr.identity.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,9 +22,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User createUser(CreateUserRequest request) {
+    public UserEntity createUser(CreateUserRequest request) {
         Instant now = Instant.now();
-        User  newUser = new User(
+        UserEntity newUser = new UserEntity(
                 null,
                 request.email(),
                 passwordEncoder.encode(request.password()),
@@ -35,7 +34,7 @@ public class UserServiceImpl implements UserService {
         );
         return userRepository.save(newUser);
     }
-    public Optional<User> findByEmail(String email){
+    public Optional<UserEntity> findByEmail(String email){
         return userRepository.findByEmail(email);
     }
 }

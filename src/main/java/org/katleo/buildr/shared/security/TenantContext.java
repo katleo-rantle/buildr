@@ -32,7 +32,7 @@ public class TenantContext {
         }
         boolean hasSuperAdminRole = authentication.getAuthorities().stream()
                 .anyMatch(a -> Objects.equals(a.getAuthority(), "ROLE_SUPER_ADMIN"));
-        return hasSuperAdminRole &&  TENANT.get() ==  null;
+        return hasSuperAdminRole &&  getTenantId() ==  null;
     }
     public static void clear(){
         TENANT.remove();

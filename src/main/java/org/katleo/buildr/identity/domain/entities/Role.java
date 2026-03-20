@@ -1,7 +1,8 @@
 package org.katleo.buildr.identity.domain.entities;
 
 public enum Role {
-    ADMIN,
+    SUPER_ADMIN,
+    COMPANY_ADMIN,
     MANAGER,
     EMPLOYEE
 }

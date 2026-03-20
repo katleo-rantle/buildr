@@ -5,65 +5,66 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @Service
 public class JwtService {
 
-    // In production, move this to application.yml and use a 256-bit Base64 string
     @Value("${application.security.jwt.secret-key}")
     private String secretKey;
 
     @Value("${application.security.jwt.expiration}")
     private long jwtExpiration;
 
-    /**
-     * Extracts the Subject (Username/Email)
-     */
     public String extractSubject(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    /**
-     * Extracts the Custom Company ID (cid)
-     */
     public String extractTenantId(String token) {
-        final Claims claims = extractAllClaims(token);
-        return claims.get("cid", String.class);
+        return extractAllClaims(token).get("cid", String.class);
     }
 
     /**
-     * Generic method to extract any claim
+     * NEW: Extracts the role claim and converts it to Spring Authorities.
+     * Crucial for .hasRole() and .hasAuthority() checks in AppConfig.
      */
+    public List<SimpleGrantedAuthority> extractAuthorities(String token) {
+        String role = extractAllClaims(token).get("role", String.class);
+        if (role == null) return Collections.emptyList();
+
+        // If your role in DB is "ADMIN", this returns "ROLE_ADMIN"
+        return List.of(new SimpleGrantedAuthority(role));
+    }
+
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-    /**
-     * Generates a token with Company ID and Role
-     */
     public String generateToken(UserDetails userDetails, String companyId) {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("cid", companyId);
-        extraClaims.put("role", userDetails.getAuthorities().iterator().next().getAuthority());
 
-        return buildToken(extraClaims, userDetails, jwtExpiration);
-    }
+        // Grab the first authority (e.g., ROLE_SUPER_ADMIN)
+        String role = userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(GrantedAuthority::getAuthority)
+                .orElse("ROLE_USER");
 
-    private String buildToken(Map<String, Object> extraClaims, UserDetails userDetails, long expiration) {
+        extraClaims.put("role", role);
+
         return Jwts.builder()
                 .claims(extraClaims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(getSignInKey(), Jwts.SIG.HS256)
                 .compact();
     }
